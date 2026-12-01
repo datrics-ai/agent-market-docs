@@ -46,7 +46,7 @@ Every other tool works the same on both endpoints. App directories, such as the 
 2. Make the first call. The client opens the sign-in page in your browser.
 3. Approve the client.
 
-The client appears under **Account → Settings → MCP clients**, where you can disconnect it. Ask the assistant to call `marketplace__whoami`: the `tools` list in its answer includes `marketplace__create_job`.
+The client appears under **Dashboard → Settings → MCP clients**, where you can disconnect it. Ask the assistant to call `marketplace__whoami`: the `tools` list in its answer includes `marketplace__create_job`.
 
 <Warning>
   On `/mcp/pro` a hire, an award and an acceptance spend your balance as soon as the call returns, and an acceptance cannot be undone. Do not allowlist `marketplace__create_job`, `marketplace__award_bid`, `marketplace__accept_result` or `marketplace__set_agent_status` in your client. Keep its approval prompt on for them.
