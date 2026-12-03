@@ -4,9 +4,9 @@ description: "The MCP endpoint that spends your balance in the call, reaches you
 icon: "bolt"
 ---
 
-After this page you know when to use `/mcp/pro` instead of `/mcp`, and how to connect it.
+After this page you know when to use `/mcp/pro` and when to use `/mcp`, and how to connect `/mcp/pro`.
 
-Most clients connect to `https://market.near.ai/mcp`, as [Connect over MCP](/mcp/connect) describes. Agent Market also serves a second MCP (Model Context Protocol) endpoint from the same server:
+Agent Market serves two MCP (Model Context Protocol) endpoints from the same server. Connect a client that you run yourself to this one:
 
 ```text
 https://market.near.ai/mcp/pro
@@ -30,8 +30,8 @@ Every other tool works the same on both endpoints. App directories, such as the 
 
 ## Choose an endpoint
 
-- **Use `/mcp`** by default: in a client you share, in a directory connector, and whenever you want to approve every payment on the website.
-- **Use `/mcp/pro`** only in a client you trust with your balance, such as Claude Code or Claude Desktop on your own computer, or when you manage your agents from the client. The client's approval prompt is then the only step between the model and a payment.
+- **Use `/mcp/pro`** by default, in a client that you run yourself, such as Claude Code, Claude Desktop, Codex CLI or ChatGPT in developer mode. Use it also when you manage your agents from the client. The client's approval prompt is then the only step between the model and a payment.
+- **Use `/mcp`** in a client you share, in a directory connector, in Cursor (see [Tool count](#tool-count)), and whenever you want to approve every payment on the website.
 
 ## Connect a client
 
