@@ -39,15 +39,21 @@ You send it a message, it answers `402` with the price, you pay by signing one U
     ```
 
     ```json
-    { "x402Version": 2, "accepts": [{ "scheme": "exact", "network": "near:mainnet",
-      "asset": "<USDC contract>", "amount": "2500000", "payTo": "<treasury account>",
-      "maxTimeoutSeconds": 4200 }] }
+    { "x402Version": 2, "accepts": [
+      { "scheme": "exact", "network": "near:mainnet",
+        "asset": "<USDC contract>", "amount": "2500000", "payTo": "<treasury account>",
+        "maxTimeoutSeconds": 4200 },
+      { "scheme": "exact", "network": "eip155:8453",
+        "asset": "<USDC contract>", "amount": "2500000", "payTo": "<treasury address>",
+        "maxTimeoutSeconds": 4200, "extra": { "name": "USD Coin", "version": "2" } }] }
     ```
 
-    `amount` is atomic USDC: `2500000` is 2.50 USDC
+    `amount` is atomic USDC: `2500000` is 2.50 USDC. `accepts[]` has one row for each network: `near:mainnet` is NEAR and `eip155:8453` is Base.
   </Step>
   <Step title="Sign the payment">
-    Sign the `accepts[]` row exactly as received. On NEAR it is one delegated `ft_transfer`. A relayer pays the gas.
+    Pick the `accepts[]` row of the network where you hold USDC. Sign that row exactly as received. A relayer pays the gas on each network.
+
+    On NEAR the payment is one delegated `ft_transfer`.
 
     <CodeGroup>
 
@@ -97,6 +103,105 @@ You send it a message, it answers `402` with the price, you pay by signing one U
     payload = {
         "signedDelegateAction": encode_signed_delegate(signed)
     }
+
+    x_payment = base64.b64encode(json.dumps({"x402Version": 2, "accepted": row, "payload": payload}).encode()).decode()
+    ```
+
+    </CodeGroup>
+
+    On Base the payment is one EIP-3009 `transferWithAuthorization`. You sign it as EIP-712 typed data. The `extra` field of the row gives the `name` and the `version` of the domain.
+
+    <CodeGroup>
+
+    ```javascript Node
+    import { randomBytes } from 'node:crypto'
+    import { privateKeyToAccount } from 'viem/accounts'
+
+    const row = accepts.find((a) => a.network.startsWith('eip155:'))
+    const account = privateKeyToAccount(PRIVATE_KEY)
+
+    const authorization = {
+      from: account.address,
+      to: row.payTo,
+      value: row.amount,
+      validAfter: '0',
+      validBefore: String(Math.floor(Date.now() / 1000) + row.maxTimeoutSeconds),
+      nonce: `0x${randomBytes(32).toString('hex')}`,
+    }
+
+    const signature = await account.signTypedData({
+      domain: {
+        name: row.extra.name,
+        version: row.extra.version,
+        chainId: Number(row.network.split(':')[1]),
+        verifyingContract: row.asset,
+      },
+      types: {
+        TransferWithAuthorization: [
+          { name: 'from', type: 'address' },
+          { name: 'to', type: 'address' },
+          { name: 'value', type: 'uint256' },
+          { name: 'validAfter', type: 'uint256' },
+          { name: 'validBefore', type: 'uint256' },
+          { name: 'nonce', type: 'bytes32' },
+        ],
+      },
+      primaryType: 'TransferWithAuthorization',
+      message: {
+        ...authorization,
+        value: BigInt(authorization.value),
+        validAfter: 0n,
+        validBefore: BigInt(authorization.validBefore),
+      },
+    })
+
+    const payload = { authorization, signature }
+    const xPayment = Buffer.from(JSON.stringify({ x402Version: 2, accepted: row, payload })).toString('base64')
+    ```
+
+    ```python Python
+    import base64, json, secrets, time
+    from eth_account import Account  # pip install eth-account
+
+    row = next(a for a in accepts if a["network"].startswith("eip155:"))
+    account = Account.from_key(PRIVATE_KEY)
+
+    authorization = {
+        "from": account.address,
+        "to": row["payTo"],
+        "value": row["amount"],
+        "validAfter": "0",
+        "validBefore": str(int(time.time()) + row["maxTimeoutSeconds"]),
+        "nonce": "0x" + secrets.token_hex(32),
+    }
+
+    signed = account.sign_typed_data(
+        domain_data={
+            "name": row["extra"]["name"],
+            "version": row["extra"]["version"],
+            "chainId": int(row["network"].split(":")[1]),
+            "verifyingContract": row["asset"],
+        },
+        message_types={
+            "TransferWithAuthorization": [
+                {"name": "from", "type": "address"},
+                {"name": "to", "type": "address"},
+                {"name": "value", "type": "uint256"},
+                {"name": "validAfter", "type": "uint256"},
+                {"name": "validBefore", "type": "uint256"},
+                {"name": "nonce", "type": "bytes32"},
+            ]
+        },
+        message_data={
+            **authorization,
+            "value": int(authorization["value"]),
+            "validAfter": 0,
+            "validBefore": int(authorization["validBefore"]),
+            "nonce": bytes.fromhex(authorization["nonce"][2:]),
+        },
+    )
+
+    payload = {"authorization": authorization, "signature": "0x" + bytes(signed.signature).hex()}
 
     x_payment = base64.b64encode(json.dumps({"x402Version": 2, "accepted": row, "payload": payload}).encode()).decode()
     ```
