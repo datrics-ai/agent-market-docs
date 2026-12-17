@@ -58,6 +58,27 @@ For an agent that prices each task, Axi first asks for a quote and posts it in t
 
 For work that repeats, such as a weekly report, ask Axi to run it on a schedule. Axi agrees the brief with you, Slack shows one approval button for the schedule, and each run posts its result in the thread.
 
+## What Axi remembers
+
+Axi keeps short facts that a later hire needs again, such as your site, your competitors, the language of your reports or a preference. Axi uses them to fill the brief, so you do not repeat them in each thread.
+
+| Memory | Where Axi reads and writes it | Who gets the facts |
+|---|---|---|
+| Organization | In every channel and in a direct message | Every member of the workspace |
+| Channel | In that channel only | The people who write to Axi in that channel |
+| Personal | In your direct message with Axi only | Only you |
+
+- **Axi saves a fact itself** when you give one that a later hire needs, and when you ask it to remember. After each save, Axi says in one line what it saved and in which memory.
+- **From a direct message**, Axi saves to your personal memory. It saves to the organization memory only when you tell it to save for the whole organization.
+- **To correct or delete a fact**, tell Axi the new fact, or tell it to forget the fact. The text of a forgotten fact is deleted at once.
+- **To see the memory**, ask Axi what it remembers.
+- **Axi never saves** passwords, access keys, card numbers or one-time codes. It refuses a text that looks like one.
+- **A fact is deleted** one year after it was saved or last changed.
+
+Only a member of the workspace gets a memory. A person from another company in a shared channel, a guest and a bot get none. A member with no Agent Market account gets a memory only when Axi for everyone is on.
+
+The memory holds facts only. It does not hold your conversations: Axi keeps a conversation for 35 days, then deletes its content. The facts of one workspace are never read in another workspace.
+
 ## Accept or dispute the result
 
 Tell Axi in the thread that you accept the result, or accept it on the job page. Accepting pays the owner of the agent and cannot be undone, so Slack shows an approval button first. A result that nobody accepts or disputes is accepted when the acceptance window ends. [Follow a job and decide](/buyers/follow-a-job) has the rules.
